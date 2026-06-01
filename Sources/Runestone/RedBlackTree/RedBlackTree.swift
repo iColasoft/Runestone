@@ -35,13 +35,14 @@ final class RedBlackTree<NodeID: RedBlackTreeNodeID, NodeValue: RedBlackTreeNode
 
     func node(containingLocation location: NodeValue) -> Node? {
         guard location >= minimumValue && location <= root.nodeTotalValue else {
-            #if DEBUG
-            fatalError("\(location) is out of bounds. Valid range is \(minimumValue) - \(root.nodeTotalValue)."
-                       + " This issue is under investigation. Please open an issue at https://github.com/simonbs/Runestone/issues"
-                       + " and include this stack trace and a sample text file if possible. This fatal error is only thrown in debug builds.")
-            #else
+            // MiniBench patch (iColasoft/Runestone, minibench-patches): upstream
+            // throws a fatalError here in DEBUG for an out-of-range location — a
+            // known Runestone lazy-layout bug hit via caretRect / lineFragmentNode
+            // while editing (especially with the docked 3D preview open). RELEASE
+            // already returns nil and recovers gracefully; do the same in DEBUG so
+            // development builds don't crash. Single chokepoint every path funnels
+            // through.
             return nil
-            #endif
         }
         return node(containingLocation: location, minimumValue: minimumValue, valueKeyPath: \.value, totalValueKeyPath: \.nodeTotalValue)
     }

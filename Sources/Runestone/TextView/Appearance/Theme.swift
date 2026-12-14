@@ -64,6 +64,26 @@ public protocol Theme: AnyObject {
     func highlightedRange(forFoundTextRange foundTextRange: NSRange, ofStyle style: UITextSearchFoundTextStyle) -> HighlightedRange?
 }
 
+/// A foreground color for part of a single line of text.
+public struct LineForegroundColor {
+    /// Range in UTF-16 code units, relative to the start of the line.
+    public let range: NSRange
+    public let color: UIColor
+
+    public init(range: NSRange, color: UIColor) {
+        self.range = range
+        self.color = color
+    }
+}
+
+/// A theme that colors text itself, for languages with no Tree-sitter grammar.
+///
+/// Use it with the plain text language mode. A Tree-sitter language applies its own colors on top.
+public protocol LineColoringTheme: Theme {
+    /// Colors for one line. The line includes its line break, if it has one.
+    func foregroundColors(inLine line: String) -> [LineForegroundColor]
+}
+
 public extension Theme {
     var gutterHairlineWidth: CGFloat {
         hairlineLength

@@ -247,11 +247,27 @@ private extension LineController {
                     tabWidth: tabWidth
                 )
                 defaultStringAttributes.apply(to: input.attributedString)
+                applyLineColors(to: input.attributedString)
             }
             isDefaultAttributesInvalid = false
             isSyntaxHighlightingInvalid = true
             isTypesetterInvalid = true
         }
+    }
+
+    private func applyLineColors(to attributedString: NSMutableAttributedString) {
+        guard let theme = theme as? LineColoringTheme else {
+            return
+        }
+        let bounds = NSRange(location: 0, length: attributedString.length)
+        attributedString.beginEditing()
+        for lineColor in theme.foregroundColors(inLine: attributedString.string) {
+            let range = NSIntersectionRange(lineColor.range, bounds)
+            if range.length > 0 {
+                attributedString.addAttribute(.foregroundColor, value: lineColor.color, range: range)
+            }
+        }
+        attributedString.endEditing()
     }
 
     private func updateTypesetterIfNecessary() {
